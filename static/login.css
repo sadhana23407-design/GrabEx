@@ -1,0 +1,250 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* ── LUXURY SOCIAL ENTERPRISE PALETTE ── */
+  --cream: #FDF8F0;
+  --white: #FFFCF8;
+
+  /* Primary Brand Colors */
+  --green: #264653;
+  --green-light: #2A9D8F;
+  --orange: #E76F51;
+  --orange-light: #F4A261;
+
+  /* Text Colors */
+  --text-dark: #1D1D1D;
+  --text-mid: #5A5A5A;
+  --text-light: #8A817C;
+
+  /* Borders + Surfaces */
+  --border: rgba(38, 70, 83, 0.12);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── BACKGROUND GLOWS ── */
+body::before {
+  content: '';
+  position: fixed;
+  top: -30%;
+  right: -20%;
+  width: 60%;
+  height: 80%;
+  background: radial-gradient(
+    ellipse,
+    rgba(231,111,81,0.08) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -20%;
+  left: -10%;
+  width: 50%;
+  height: 60%;
+  background: radial-gradient(
+    ellipse,
+    rgba(42,157,143,0.07) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border-radius: 28px;
+  padding: 3rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 30px 80px rgba(29,29,29,0.08);
+  position: relative;
+  z-index: 1;
+  animation: slideUp 0.5s ease forwards;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── LOGO ── */
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--orange);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 2rem;
+}
+
+.logo span {
+  color: var(--green);
+}
+
+/* ── HEADINGS ── */
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.3rem;
+}
+
+.subtitle {
+  color: var(--text-light);
+  font-size: 0.88rem;
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+
+.subtitle a {
+  color: var(--orange);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* ── FORM ── */
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--text-dark);
+  background: var(--cream);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: var(--orange);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(231,111,81,0.1);
+}
+
+.form-group input::placeholder {
+  color: rgba(138,129,124,0.45);
+}
+
+/* ── BUTTON ── */
+.submit-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--orange);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(231,111,81,0.28);
+  margin-top: 0.5rem;
+}
+
+.submit-btn:hover {
+  background: var(--orange-light);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(231,111,81,0.35);
+}
+
+/* ── DIVIDER ── */
+.divider {
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.78rem;
+  margin: 1.5rem 0;
+  position: relative;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 38%;
+  height: 1px;
+  background: var(--border);
+}
+
+.divider::before {
+  left: 0;
+}
+
+.divider::after {
+  right: 0;
+}
+
+/* ── INFO BOX ── */
+.role-hint-box {
+  background: rgba(42,157,143,0.07);
+  border: 1px solid rgba(42,157,143,0.15);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  font-size: 0.82rem;
+  color: var(--green);
+  line-height: 1.5;
+}
+
+.role-hint-box strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 500px) {
+  body {
+    padding: 1.2rem;
+  }
+
+  .card {
+    padding: 2rem;
+    border-radius: 22px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+}

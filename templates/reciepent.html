@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipient Dashboard — GrabEx</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #f6fbf7;
+  --orange: #e39709;
+  --orange-light: #e3863f;
+  --green: #146e46;
+  --green-light: #e1a862;
+  --text-dark: #1f3a2e;
+  --text-mid: #3d5a4b;
+  --text-light: #6b8f7a;
+  --white: #ffffff;
+  --border: rgba(61, 90, 75, 0.12);
+
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--green);
+      padding: 2rem 1.5rem; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: white; text-decoration: none; margin-bottom: 2.5rem; display: block; }
+    .logo span { color: rgba(255,255,255,0.5); }
+    .user-pill { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 2rem; }
+    .user-role { font-size: 0.65rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .user-name { font-size: 0.9rem; color: white; font-weight: 500; margin-top: 0.2rem; }
+    .nav-section { font-size: 0.65rem; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.6rem; margin-top: 1.2rem; }
+    .nav-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border-radius: 10px; color: rgba(255,255,255,0.6); font-size: 0.85rem; text-decoration: none; transition: all 0.2s; margin-bottom: 0.2rem; }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.12); color: white; }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout { display: flex; align-items: center; gap: 0.7rem; color: rgba(255,255,255,0.35); font-size: 0.82rem; text-decoration: none; padding: 0.7rem 0.8rem; border-radius: 10px; transition: all 0.2s; }
+    .logout:hover { color: white; background: rgba(255,255,255,0.08); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem 3rem; }
+    .page-header { margin-bottom: 2rem; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+    .page-sub { color: var(--text-light); font-size: 0.88rem; margin-top: 0.3rem; font-weight: 300; }
+
+    /* FILTERS */
+    .filter-bar { display: flex; gap: 0.6rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 0.45rem 1.1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+      border: 1.5px solid var(--border); background: white; color: var(--text-mid);
+      cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .filter-btn:hover { border-color: var(--green); color: var(--green); }
+    .filter-btn.active { background: var(--green); color: white; border-color: var(--green); }
+
+    /* LISTING CARDS */
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+    .listing-card {
+      background: white; border-radius: 20px; padding: 1.6rem;
+      border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(26,18,7,0.04);
+      transition: all 0.25s; animation: fadeIn 0.4s ease forwards;
+      display: flex; flex-direction: column;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .listing-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(26,18,7,0.09); }
+    .listing-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .listing-name { font-weight: 700; font-size: 1.05rem; color: var(--text-dark); }
+    .listing-donor { font-size: 0.78rem; color: var(--text-light); margin-top: 0.3rem; }
+    .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.7rem; border-radius: 100px; font-size: 0.7rem; font-weight: 700; }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .green { background: #d8f3dc; color: #1b4332; }
+    .green .badge-dot { background: #40916c; box-shadow: 0 0 6px #40916c; }
+    .yellow { background: #fff3cd; color: #7d5a00; }
+    .yellow .badge-dot { background: #e9c46a; }
+    .red { background: #ffe5d9; color: #9d0208; }
+    .red .badge-dot { background: #e63946; box-shadow: 0 0 6px #e63946; }
+
+    .listing-detail-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-mid); margin-bottom: 0.4rem; }
+    .listing-detail-row span:first-child { color: var(--text-light); }
+
+    .divider { height: 1px; background: #f5f0e8; margin: 1rem 0; }
+
+    .request-btn {
+      width: 100%; padding: 0.8rem; background: var(--green); color: white;
+      border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: block; text-align: center; margin-top: auto;
+    }
+    .request-btn:hover { background: var(--green-light); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(45,106,79,0.3); }
+    .request-btn.requested { background: #f5f0e8; color: var(--text-light); cursor: default; }
+    .request-btn.requested:hover { transform: none; box-shadow: none; }
+
+    .empty-state { text-align: center; padding: 5rem 2rem; color: var(--text-light); grid-column: 1/-1; }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    /* URGENCY BAR */
+    .urgency-bar {
+      height: 4px; border-radius: 100px; margin-bottom: 1rem;
+      background: linear-gradient(to right, #d8f3dc, var(--border));
+    }
+    .urgency-fill { height: 100%; border-radius: 100px; transition: width 0.3s; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/" class="logo">Grab<span>Ex</span></a>
+    <div class="user-pill">
+      <div class="user-role">🤝 Recipient</div>
+      <div class="user-name">{{ session.user.name if session.user else 'Guest' }}</div>
+    </div>
+    <div class="nav-section">Menu</div>
+    <a class="nav-item active" href="/recipient"><span class="nav-icon">🍱</span> Browse Food</a>
+    <a class="nav-item" href="/recipient"><span class="nav-icon">📋</span> My Requests</a>
+    <a class="nav-item" href="/recipient"><span class="nav-icon">⚙️</span> Settings</a>
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout"><span>🚪</span> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-title">Available Food</div>
+      <div class="page-sub">Fresh surplus from restaurants and kitchens near you. Request in bulk.</div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterCards('all', this)">All</button>
+      <button class="filter-btn" onclick="filterCards('green', this)">🟢 Fresh only</button>
+      <button class="filter-btn" onclick="filterCards('yellow', this)">🟡 Good</button>
+      <button class="filter-btn" onclick="filterCards('red', this)">🔴 Use Soon</button>
+    </div>
+
+    <!-- LISTINGS -->
+    <div class="listings-grid" id="listings-grid">
+      {% if listings %}
+        {% for item in listings %}
+        <div class="listing-card" data-freshness="{{ item.freshness }}">
+          <div class="listing-top">
+            <div>
+              <div class="listing-name">{{ item.name }}</div>
+              <div class="listing-donor">📍 {{ item.donor }}</div>
+            </div>
+            <div class="badge {{ item.freshness }}">
+              <div class="badge-dot"></div>
+              {% if item.freshness == 'green' %}Fresh
+              {% elif item.freshness == 'yellow' %}Good
+              {% else %}Use Soon{% endif %}
+            </div>
+          </div>
+
+          <!-- Urgency bar (red = more urgent) -->
+          <div class="urgency-bar">
+            <div class="urgency-fill" style="
+              width: {% if item.freshness == 'green' %}30{% elif item.freshness == 'yellow' %}65{% else %}95{% endif %}%;
+              background: {% if item.freshness == 'green' %}#52b788{% elif item.freshness == 'yellow' %}#e9c46a{% else %}#e63946{% endif %};
+            "></div>
+          </div>
+
+          <div class="listing-detail-row">
+            <span>Quantity</span>
+            <span><strong>{{ item.quantity }} servings</strong></span>
+          </div>
+          <div class="listing-detail-row">
+            <span>Pickup by</span>
+            <span><strong>{{ item.pickup_by }}</strong></span>
+          </div>
+          <div class="listing-detail-row">
+            <span>Listed at</span>
+            <span>{{ item.timestamp }}</span>
+          </div>
+
+          <div class="divider"></div>
+
+          {% if item.status == 'available' %}
+            <a href="/recipient/request/{{ item.id }}" class="request-btn">Request this food →</a>
+          {% else %}
+            <span class="request-btn requested">✓ Already requested</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🍱</div>
+          <p>No food available right now.<br>Check back soon — listings update throughout the day!</p>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <script>
+    function filterCards(type, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.listing-card').forEach(card => {
+        card.style.display = (type === 'all' || card.dataset.freshness === type) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

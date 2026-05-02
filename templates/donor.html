@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donor Dashboard — GrabEx</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      
+  --cream: #f6fbf7;
+  --orange: #e39709;
+  --orange-light: #e3863f;
+  --green: #146e46;
+  --green-light: #e1a862;
+  --text-dark: #1f3a2e;
+  --text-mid: #3d5a4b;
+  --text-light: #6b8f7a;
+  --white: #ffffff;
+  --border: rgba(61, 90, 75, 0.12);
+
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--text-dark);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 10;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--orange); text-decoration: none; margin-bottom: 2.5rem; display: block; }
+    .logo span { color: var(--green-light); }
+    .user-pill {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 2rem;
+    }
+    .user-role { font-size: 0.65rem; color: var(--orange); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+    .user-name { font-size: 0.9rem; color: white; font-weight: 500; margin-top: 0.2rem; }
+    .nav-section { font-size: 0.65rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.6rem; margin-top: 1.2rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.7rem 0.8rem; border-radius: 10px;
+      color: rgba(255,255,255,0.5); font-size: 0.85rem;
+      text-decoration: none; transition: all 0.2s; margin-bottom: 0.2rem; cursor: pointer;
+    }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.08); color: white; }
+    .nav-item.active { color: var(--orange); }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-footer { margin-top: auto; }
+    .logout { display: flex; align-items: center; gap: 0.7rem; color: rgba(255,255,255,0.3); font-size: 0.82rem; text-decoration: none; padding: 0.7rem 0.8rem; border-radius: 10px; transition: all 0.2s; }
+    .logout:hover { color: white; background: rgba(255,255,255,0.06); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem 3rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+    .page-sub { color: var(--text-light); font-size: 0.88rem; margin-top: 0.3rem; font-weight: 300; }
+
+    /* ADD FORM */
+    .add-form-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(26,18,7,0.04);
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--text-dark); margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; align-items: end; }
+    .form-group label {
+      display: block; font-size: 0.72rem; font-weight: 600;
+      color: var(--text-mid); text-transform: uppercase;
+      letter-spacing: 0.05em; margin-bottom: 0.4rem;
+    }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+      color: var(--text-dark); background: var(--cream);
+      outline: none; transition: all 0.2s; appearance: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--orange); background: white;
+      box-shadow: 0 0 0 3px rgba(232,98,26,0.08);
+    }
+    .form-group input::placeholder { color: rgba(138,117,96,0.4); }
+    .freshness-preview {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 0.9rem; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600;
+      border: 1.5px solid transparent; transition: all 0.3s;
+    }
+    .preview-dot { width: 10px; height: 10px; border-radius: 50%; transition: background 0.3s; }
+    .btn-add {
+      padding: 0.75rem 1.5rem; background: var(--orange); color: white;
+      border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: var(--orange-light); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,98,26,0.3); }
+
+    /* LISTINGS */
+    .section-label {
+      font-size: 0.72rem; font-weight: 600; color: var(--text-light);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem;
+    }
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+    .listing-card {
+      background: white; border-radius: 18px; padding: 1.4rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(26,18,7,0.04);
+      transition: all 0.25s; animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .listing-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(26,18,7,0.09); }
+    .listing-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+    .listing-name { font-weight: 600; font-size: 1rem; color: var(--text-dark); }
+    .listing-qty { font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.28rem 0.7rem; border-radius: 100px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .green { background: #d8f3dc; color: #1b4332; }
+    .green .badge-dot { background: #40916c; box-shadow: 0 0 6px #40916c; }
+    .yellow { background: #fff3cd; color: #7d5a00; }
+    .yellow .badge-dot { background: #e9c46a; }
+    .red { background: #ffe5d9; color: #9d0208; }
+    .red .badge-dot { background: #e63946; box-shadow: 0 0 6px #e63946; }
+    .listing-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-light); padding-top: 0.8rem; border-top: 1px solid #f5f0e8; margin-top: 0.8rem; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem;
+      border-radius: 100px; margin-top: 0.6rem;
+    }
+    .status-available { background: #d8f3dc; color: #1b4332; }
+    .status-requested { background: #fff3cd; color: #7d5a00; }
+    .status-accepted { background: #caf0f8; color: #03045e; }
+    .status-delivered { background: #f0f0f0; color: #555; }
+
+    .empty-state {
+      text-align: center; padding: 4rem 2rem;
+      color: var(--text-light); grid-column: 1/-1;
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: white; border-radius: 16px; padding: 1.2rem 1.4rem;
+      border: 1px solid var(--border);
+    }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--orange); }
+    .stat-label { font-size: 0.75rem; color: var(--text-light); margin-top: 0.2rem; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 1.5rem; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/" class="logo">Grab<span>Ex</span></a>
+    <div class="user-pill">
+      <div class="user-role">🍽️ Donor</div>
+      <div class="user-name">{{ session.user.name if session.user else 'Guest' }}</div>
+    </div>
+    <div class="nav-section">Menu</div>
+    <a class="nav-item active" href="/donor"><span class="nav-icon">📋</span> My Listings</a>
+    <a class="nav-item" href="/donor"><span class="nav-icon">📊</span> Impact</a>
+    <a class="nav-item" href="/donor"><span class="nav-icon">⚙️</span> Settings</a>
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout"><span>🚪</span> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Your Food Listings</div>
+        <div class="page-sub">List surplus food — help it reach someone who needs it.</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">{{ listings|length }}</div>
+        <div class="stat-label">Total Listed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ listings|selectattr('status','equalto','delivered')|list|length }}</div>
+        <div class="stat-label">Delivered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ listings|selectattr('status','equalto','available')|list|length }}</div>
+        <div class="stat-label">Available Now</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ listings|selectattr('freshness','equalto','green')|list|length }}</div>
+        <div class="stat-label">Fresh Listings</div>
+      </div>
+    </div>
+
+    <!-- ADD LISTING FORM -->
+    <div class="add-form-card">
+      <div class="card-title">➕ Add New Listing</div>
+      <form action="/donor/add" method="POST">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Food Item</label>
+            <input type="text" name="food_name" id="food_name" placeholder="e.g. Idli & Sambar, Biryani, Bread" required>
+          </div>
+          <div class="form-group">
+            <label>Quantity (servings)</label>
+            <input type="number" name="quantity" placeholder="e.g. 50" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>Hours since prep</label>
+            <input type="number" name="prep_hours" id="prep_hours" placeholder="0" min="0" max="12" required oninput="updatePreview(this.value)">
+          </div>
+          <div class="form-group">
+            <label>Pickup by</label>
+            <input type="time" name="pickup_by" required>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem; margin-top:1rem;">
+          <div class="freshness-preview" id="freshness-preview" style="background:#d8f3dc; color:#1b4332; border-color:#b7e4c7;">
+            <div class="preview-dot" id="preview-dot" style="background:#40916c;"></div>
+            <span id="preview-label">🟢 Fresh — 0–3 hrs</span>
+          </div>
+          <button type="submit" class="btn-add">List Food →</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- LISTINGS -->
+    <div class="section-label">Active & Past Listings</div>
+    <div class="listings-grid">
+      {% if listings %}
+        {% for item in listings %}
+        <div class="listing-card">
+          <div class="listing-top">
+            <div>
+              <div class="listing-name">{{ item.name }}</div>
+              <div class="listing-qty">{{ item.quantity }} servings</div>
+            </div>
+            <div class="badge {{ item.freshness }}">
+              <div class="badge-dot"></div>
+              {% if item.freshness == 'green' %}Fresh
+              {% elif item.freshness == 'yellow' %}Good
+              {% else %}Use Soon{% endif %}
+            </div>
+          </div>
+          <div class="listing-meta">
+            <span>🕐 Listed at {{ item.timestamp }}</span>
+            <span>📦 Pickup by {{ item.pickup_by }}</span>
+          </div>
+          <div class="status-pill status-{{ item.status }}">
+            {% if item.status == 'available' %}⏳ Waiting for pickup
+            {% elif item.status == 'requested' %}📩 Requested
+            {% elif item.status == 'accepted' %}🛵 On the way
+            {% else %}✅ Delivered{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🍽️</div>
+          <p>No listings yet. Add your first one above!</p>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <script>
+    function updatePreview(val) {
+      const hours = parseInt(val) || 0;
+      const preview = document.getElementById('freshness-preview');
+      const dot = document.getElementById('preview-dot');
+      const label = document.getElementById('preview-label');
+      if (hours <= 3) {
+        preview.style.background = '#d8f3dc'; preview.style.color = '#1b4332'; preview.style.borderColor = '#b7e4c7';
+        dot.style.background = '#40916c'; dot.style.boxShadow = '0 0 6px #40916c';
+        label.textContent = '🟢 Fresh — 0–3 hrs';
+      } else if (hours <= 6) {
+        preview.style.background = '#fff3cd'; preview.style.color = '#7d5a00'; preview.style.borderColor = '#ffe08a';
+        dot.style.background = '#e9c46a'; dot.style.boxShadow = 'none';
+        label.textContent = '🟡 Good — 3–6 hrs';
+      } else {
+        preview.style.background = '#ffe5d9'; preview.style.color = '#9d0208'; preview.style.borderColor = '#ffb39a';
+        dot.style.background = '#e63946'; dot.style.boxShadow = '0 0 6px #e63946';
+        label.textContent = '🔴 Use Soon — 6–12 hrs';
+      }
+    }
+  </script>
+</body>
+</html>

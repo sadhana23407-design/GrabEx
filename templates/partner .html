@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partner Dashboard — GrabEx</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream: #f6fbf7;
+  --orange: #e39709;
+  --orange-light: #e3863f;
+  --green: #146e46;
+  --green-light: #e1a862;
+  --text-dark: #1f3a2e;
+  --text-mid: #3d5a4b;
+  --text-light: #6b8f7a;
+  --white: #ffffff;
+  --border: rgba(61, 90, 75, 0.12);
+}
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w); background: #0a1628;
+      padding: 2rem 1.5rem; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+      overflow: hidden;
+    }
+    .sidebar::before {
+      content: ''; position: absolute; bottom: -20%; left: -30%;
+      width: 80%; height: 50%;
+      background: radial-gradient(circle, rgba(232,98,26,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--orange); text-decoration: none; margin-bottom: 2.5rem; display: block; position: relative; z-index: 1; }
+    .logo span { color: rgba(255,255,255,0.3); }
+
+    /* CREDIT WIDGET */
+    .credit-widget {
+      background: linear-gradient(135deg, var(--orange) 0%, #c1440e 100%);
+      border-radius: 16px; padding: 1.2rem; margin-bottom: 1.5rem;
+      position: relative; z-index: 1; overflow: hidden;
+    }
+    .credit-widget::before {
+      content: ''; position: absolute; top: -40%; right: -20%;
+      width: 80%; height: 150%;
+      background: rgba(255,255,255,0.06); border-radius: 50%;
+    }
+    .credit-label { font-size: 0.65rem; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; position: relative; }
+    .credit-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: white; position: relative; }
+    .credit-sub { font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem; position: relative; }
+
+    .nav-section { font-size: 0.65rem; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.6rem; margin-top: 1.2rem; position: relative; z-index: 1; }
+    .nav-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border-radius: 10px; color: rgba(255,255,255,0.5); font-size: 0.85rem; text-decoration: none; transition: all 0.2s; margin-bottom: 0.2rem; position: relative; z-index: 1; }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item.active { color: var(--orange); }
+    .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    /* REWARDS MINI */
+    .rewards-mini { position: relative; z-index: 1; margin-top: 1rem; }
+    .reward-row {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.6rem 0.8rem; border-radius: 10px;
+      color: rgba(255,255,255,0.45); font-size: 0.78rem;
+      border: 1px solid rgba(255,255,255,0.06); margin-bottom: 0.4rem;
+      transition: all 0.2s;
+    }
+    .reward-row:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); }
+    .reward-pts { margin-left: auto; font-size: 0.7rem; color: var(--orange); font-weight: 600; }
+
+    .sidebar-footer { margin-top: auto; position: relative; z-index: 1; }
+    .logout { display: flex; align-items: center; gap: 0.7rem; color: rgba(255,255,255,0.25); font-size: 0.82rem; text-decoration: none; padding: 0.7rem 0.8rem; border-radius: 10px; transition: all 0.2s; }
+    .logout:hover { color: white; background: rgba(255,255,255,0.06); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem 3rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+    .page-sub { color: var(--text-light); font-size: 0.88rem; margin-top: 0.3rem; font-weight: 300; }
+
+    /* STATS */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 16px; padding: 1.2rem 1.4rem; border: 1px solid var(--border); }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--orange); }
+    .stat-label { font-size: 0.75rem; color: var(--text-light); margin-top: 0.2rem; }
+
+    /* PICKUP CARDS */
+    .section-label { font-size: 0.72rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+
+    .pickup-card {
+      background: white; border-radius: 20px; padding: 1.6rem;
+      border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(26,18,7,0.04);
+      margin-bottom: 1rem; display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem; align-items: center;
+      transition: all 0.25s; animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    .pickup-card:hover { box-shadow: 0 12px 32px rgba(26,18,7,0.09); transform: translateY(-2px); }
+
+    .pickup-name { font-weight: 700; font-size: 1rem; color: var(--text-dark); margin-bottom: 0.3rem; }
+    .pickup-meta { display: flex; gap: 1.5rem; font-size: 0.8rem; color: var(--text-light); margin-top: 0.5rem; }
+    .pickup-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem; border-radius: 100px; font-size: 0.68rem; font-weight: 700; margin-left: 0.5rem; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .green { background: #d8f3dc; color: #1b4332; }
+    .green .badge-dot { background: #40916c; box-shadow: 0 0 5px #40916c; }
+    .yellow { background: #fff3cd; color: #7d5a00; }
+    .yellow .badge-dot { background: #e9c46a; }
+    .red { background: #ffe5d9; color: #9d0208; }
+    .red .badge-dot { background: #e63946; box-shadow: 0 0 5px #e63946; }
+
+    .pickup-actions { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
+
+    .btn {
+      padding: 0.6rem 1.2rem; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      text-decoration: none; display: inline-block; text-align: center; border: none;
+      white-space: nowrap;
+    }
+    .btn-accept { background: var(--orange); color: white; }
+    .btn-accept:hover { background: var(--orange-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,98,26,0.3); }
+    .btn-deliver { background: var(--green); color: white; }
+    .btn-deliver:hover { background: var(--green-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,106,79,0.3); }
+    .btn-outline { background: transparent; color: var(--text-light); border: 1.5px solid var(--border); font-size: 0.75rem; padding: 0.45rem 0.9rem; }
+    .btn-outline:hover { border-color: var(--text-light); color: var(--text-dark); }
+
+    .credits-earned {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(232,98,26,0.08); color: var(--orange);
+      font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--text-dark); color: white;
+      padding: 1rem 1.4rem; border-radius: 14px;
+      font-size: 0.88rem; font-weight: 500;
+      box-shadow: 0 12px 40px rgba(26,18,7,0.25);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.35s ease; z-index: 100;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .empty-state { text-align: center; padding: 5rem 2rem; color: var(--text-light); }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 1.5rem; }
+      .pickup-card { grid-template-columns: 1fr; }
+      .pickup-actions { align-items: flex-start; flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/" class="logo">Grab<span>Ex</span></a>
+
+    <!-- CREDITS WIDGET -->
+    <div class="credit-widget">
+      <div class="credit-label">Your Credits</div>
+      <div class="credit-num">{{ session.credits if session.credits else 0 }} pts</div>
+      <div class="credit-sub">+25 pts per delivery</div>
+    </div>
+
+    <div class="nav-section">Menu</div>
+    <a class="nav-item active" href="/partner"><span class="nav-icon">🛵</span> Pickups</a>
+    <a class="nav-item" href="/partner"><span class="nav-icon">📜</span> My Deliveries</a>
+    <a class="nav-item" href="/partner"><span class="nav-icon">🎁</span> Redeem Rewards</a>
+
+    <div class="nav-section">Rewards Shop</div>
+    <div class="rewards-mini">
+      <div class="reward-row">🍕 Food Coupon <span class="reward-pts">50 pts</span></div>
+      <div class="reward-row">✏️ Stationery Kit <span class="reward-pts">75 pts</span></div>
+      <div class="reward-row">📜 Certificate <span class="reward-pts">100 pts</span></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="/logout" class="logout"><span>🚪</span> Sign Out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Available Pickups</div>
+        <div class="page-sub">Accept a delivery on your way — earn 25 credits per drop.</div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">{{ listings|length }}</div>
+        <div class="stat-label">Pickups Available</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ session.credits if session.credits else 0 }}</div>
+        <div class="stat-label">Credits Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ (session.credits / 25)|int if session.credits else 0 }}</div>
+        <div class="stat-label">Deliveries Made</div>
+      </div>
+    </div>
+
+    <!-- PICKUPS -->
+    <div class="section-label">Requested Pickups Waiting for You</div>
+
+    {% if listings %}
+      {% for item in listings %}
+      <div class="pickup-card">
+        <div>
+          <div class="pickup-name">
+            {{ item.name }}
+            <span class="badge {{ item.freshness }}">
+              <div class="badge-dot"></div>
+              {% if item.freshness == 'green' %}Fresh{% elif item.freshness == 'yellow' %}Good{% else %}Use Soon{% endif %}
+            </span>
+          </div>
+          <div class="pickup-meta">
+            <span>📦 {{ item.quantity }} servings</span>
+            <span>📍 From {{ item.donor }}</span>
+            <span>⏰ Pickup by {{ item.pickup_by }}</span>
+          </div>
+        </div>
+        <div class="pickup-actions">
+          {% if item.status == 'requested' %}
+            <a href="/partner/accept/{{ item.id }}" class="btn btn-accept">Accept Pickup →</a>
+            <span class="credits-earned">⭐ +25 credits on delivery</span>
+          {% elif item.status == 'accepted' %}
+            <a href="/partner/deliver/{{ item.id }}" class="btn btn-deliver">Mark Delivered ✓</a>
+            <span class="credits-earned">⭐ +25 credits on delivery</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🛵</div>
+        <p>No pickups right now.<br>Check back soon — new listings appear throughout the day!</p>
+      </div>
+    {% endif %}
+  </main>
+
+  <!-- TOAST (shown after delivery) -->
+  <div class="toast" id="toast">⭐ +25 credits added to your balance!</div>
+
+  <script>
+    // Show toast if redirected after delivery
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('delivered') === '1') {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+  </script>
+</body>
+</html>
